@@ -188,7 +188,6 @@ export function DashboardSiswa({ navigation, onLogout, data, onRefresh, refreshi
                 />
             </View>
 
-            {/* JADWAL PELAJARAN */}
             <BrutalistCard title="📅 Jadwal Pelajaran Hari Ini">
                 {jadwal.length > 0 ? jadwal.map((j, idx) => (
                     <View key={idx} style={styles.tableRow}>
@@ -199,7 +198,6 @@ export function DashboardSiswa({ navigation, onLogout, data, onRefresh, refreshi
                 )) : <Text style={styles.emptyText}>Tidak ada jadwal pelajaran hari ini.</Text>}
             </BrutalistCard>
 
-            {/* NOTIFIKASI TERBARU */}
             <BrutalistCard title="🔔 Kotak Masuk Notifikasi" accentColor={HappyHuesTheme.secondary}>
                 <NotifPreviewList notifikasi={data?.notifikasi} />
                 <View style={{ marginTop: 10 }}>
@@ -218,14 +216,9 @@ export function DashboardSiswa({ navigation, onLogout, data, onRefresh, refreshi
     );
 }
 
-// ==========================================
-// UTAMA: CONTAINER ENGINE UNTUK HIT API
-// ==========================================
 export default function DashboardPage({ route, navigation, onLogout, currentRole }) {
-    // 🌟 Cek dari props 'currentRole' dulu, jika tidak ada baru fallback ke route params atau siswa
     const rawRole = currentRole || route?.params?.role || 'siswa';
     const isGuru = rawRole.toLowerCase() === 'guru';
-
     const [isLoading, setIsLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [dashboardData, setDashboardData] = useState({ stats: {}, jadwal: [], notifikasi: [] });

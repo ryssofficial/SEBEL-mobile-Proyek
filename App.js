@@ -18,7 +18,6 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // 🌟 GoogleSignin sudah dihapus dari sini
     const bootstrapAsync = async () => {
       let token, role;
       try {
