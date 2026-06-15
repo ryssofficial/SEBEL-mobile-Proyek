@@ -1,4 +1,3 @@
-// src/Services/BiometricService.js
 import * as LocalAuthentication from 'expo-local-authentication';
 
 export const BiometricService = {
