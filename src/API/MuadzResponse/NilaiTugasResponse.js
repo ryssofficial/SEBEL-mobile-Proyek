@@ -1,18 +1,10 @@
 // src/API/MuadzResponse/NilaiTugasResponse.js
 import { AxiosConfig } from "../../Services/AxiosConfig";
 
-/**
- * NilaiTugasResponse
- * Base endpoint : /nilai-tugas
- * Sinkron dengan NilaiTugasModel backend:
- *   - primary key  : id_nilai
- *   - fillable     : id_anggota, id_mapel, tugas_ke, nilai, id_guru, tanggal_input
- *   - relasi siswa : nama_siswa, nis_siswa (flat via withSiswa())
- *   - filter utama : per rombel + per mapel
- */
 export const NilaiTugasResponse = {
 
-    // ── GET semua data nilai tugas ─────────────
+    // ── CRUD Nilai Tugas ───────────────────────────
+
     getAll: async () => {
         try {
             const response = await AxiosConfig.get("/nilai-tugas");
@@ -23,7 +15,6 @@ export const NilaiTugasResponse = {
         }
     },
 
-    // ── GET nilai tugas per rombel ─────────────
     getByRombel: async (idRombel) => {
         try {
             const response = await AxiosConfig.get(`/nilai-tugas/rombel/${idRombel}`);
@@ -34,7 +25,6 @@ export const NilaiTugasResponse = {
         }
     },
 
-    // ── GET nilai tugas per rombel + mapel ─────
     getByRombelAndMapel: async (idRombel, idMapel) => {
         try {
             const response = await AxiosConfig.get(
@@ -42,16 +32,11 @@ export const NilaiTugasResponse = {
             );
             return response;
         } catch (error) {
-            console.error(
-                `Gagal mengambil nilai tugas rombel ${idRombel} mapel ${idMapel}:`,
-                error
-            );
+            console.error(`Gagal mengambil nilai tugas rombel ${idRombel} mapel ${idMapel}:`, error);
             throw error;
         }
     },
 
-    // ── POST tambah nilai tugas baru ───────────
-    // payload: { id_anggota, id_mapel, tugas_ke, nilai, id_guru, tanggal_input }
     create: async (payload) => {
         try {
             const response = await AxiosConfig.post("/nilai-tugas", payload);
@@ -62,7 +47,6 @@ export const NilaiTugasResponse = {
         }
     },
 
-    // ── PUT update nilai tugas ─────────────────
     update: async (id, payload) => {
         try {
             const response = await AxiosConfig.put(`/nilai-tugas/${id}`, payload);
@@ -73,7 +57,6 @@ export const NilaiTugasResponse = {
         }
     },
 
-    // ── DELETE hapus nilai tugas ───────────────
     delete: async (id) => {
         try {
             const response = await AxiosConfig.delete(`/nilai-tugas/${id}`);
@@ -82,5 +65,94 @@ export const NilaiTugasResponse = {
             console.error(`Gagal menghapus nilai tugas ${id}:`, error);
             throw error;
         }
+    },
+
+    // ── Endpoint tambahan (sebelumnya belum ada) ───
+
+    getBySiswa: async (idSiswa) => {
+        try {
+            const response = await AxiosConfig.get(`/nilai-tugas/siswa/${idSiswa}`);
+            return response;
+        } catch (error) {
+            console.error("Gagal mengambil nilai tugas siswa:", error);
+            throw error;
+        }
+    },
+
+    getMapelBySiswa: async (idSiswa) => {
+        try {
+            const response = await AxiosConfig.get(`/nilai-tugas/siswa/${idSiswa}/mapel`);
+            return response;
+        } catch (error) {
+            console.error("Gagal mengambil mapel siswa:", error);
+            throw error;
+        }
+    },
+
+    // ── File Tugas ─────────────────────────────────
+
+    /**
+     * Upload file ke entri nilai_tugas
+     * Untuk React Native: file = { uri, name, mimeType }  (dari expo-document-picker)
+     * Untuk Web:          file = File object              (dari input[type=file])
+     */
+    uploadFile: async (idNilai, file, onProgress) => {
+        try {
+            const formData = new FormData();
+
+            // React Native perlu object {uri, name, type}, web langsung File object
+            if (file?.uri) {
+                // React Native (expo-document-picker)
+                formData.append('file', {
+                    uri:  file.uri,
+                    name: file.name ?? 'file',
+                    type: file.mimeType ?? file.type ?? 'application/octet-stream',
+                });
+            } else {
+                // Web (File/Blob dari input[type=file])
+                formData.append('file', file);
+            }
+
+            const response = await AxiosConfig.post(
+                `/nilai-tugas/${idNilai}/files`,
+                formData,
+                {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                    onUploadProgress: (e) => {
+                        if (onProgress && e.total) {
+                            onProgress(Math.round((e.loaded * 100) / e.total));
+                        }
+                    },
+                }
+            );
+            return response;
+        } catch (error) {
+            console.error("Gagal upload file:", error);
+            throw error;
+        }
+    },
+
+    getFiles: async (idNilai) => {
+        try {
+            const response = await AxiosConfig.get(`/nilai-tugas/${idNilai}/files`);
+            return response;
+        } catch (error) {
+            console.error("Gagal mengambil file tugas:", error);
+            throw error;
+        }
+    },
+
+    deleteFile: async (idNilai, idFile) => {
+        try {
+            const response = await AxiosConfig.delete(`/nilai-tugas/${idNilai}/files/${idFile}`);
+            return response;
+        } catch (error) {
+            console.error("Gagal menghapus file:", error);
+            throw error;
+        }
+    },
+
+    getFileUrl: (idNilai, idFile) => {
+        return `http://192.168.1.23:5000/api/nilai-tugas/${idNilai}/files/${idFile}/download`;
     },
 };

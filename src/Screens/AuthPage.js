@@ -28,6 +28,8 @@ export function AuthPage({ onLoginSuccess }) {
 
             if (response.status === 200) {
                 const token = response.data.token || response.data.data?.token;
+                // console.log("Response data:", JSON.stringify(response.data));
+                // console.log("Token didapat:", token);
                 // Gunakan helper yang sudah Anda miliki untuk biometrik & session
                 await handleSuccessSession(token, 'Guru');
             }

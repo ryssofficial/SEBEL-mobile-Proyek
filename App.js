@@ -22,18 +22,31 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const bootstrapAsync = async () => {
-      let token, role;
-      try {
+    // Sudah ada di bootstrapAsync, tinggal tambah validasi expiry
+const bootstrapAsync = async () => {
+    let token, role;
+    try {
         token = await SecureStore.getItemAsync('sebel_session');
-        role = await SecureStore.getItemAsync('sebel_role');
-      } catch (e) {
+        role  = await SecureStore.getItemAsync('sebel_role');
+
+        // Cek apakah token expired
+        if (token) {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            if (payload.exp * 1000 < Date.now()) {
+                // Token expired — clear dan paksa login ulang
+                await SecureStore.deleteItemAsync('sebel_session');
+                await SecureStore.deleteItemAsync('sebel_role');
+                token = null;
+                role  = null;
+            }
+        }
+    } catch (e) {
         console.log("Gagal restore session");
-      }
-      setUserToken(token);
-      setUserRole(role);
-      setIsLoading(false);
-    };
+    }
+    setUserToken(token);
+    setUserRole(role);
+    setIsLoading(false);
+};
     bootstrapAsync();
   }, []);
 
